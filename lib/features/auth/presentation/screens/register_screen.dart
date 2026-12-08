@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/api/api_client.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -10,10 +12,81 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  String _selectedRole = 'Pembeli'; // Default pilihan
+  final _nameController = TextEditingController();
+  final _storeNameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  String _selectedRole = 'pembeli'; // Default awal pembeli
+  bool _isObscure = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _storeNameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleRegister() async {
+    if (_nameController.text.isEmpty ||
+        _emailController.text.isEmpty ||
+        _passwordController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Mohon lengkapi semua data')),
+      );
+      return;
+    }
+
+    if (_selectedRole == 'penjual' && _storeNameController.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nama toko wajib diisi untuk penjual')),
+      );
+      return;
+    }
+
+    setState(() => _isLoading = true);
+
+    try {
+      final api = context.read<ApiClient>();
+
+      final payload = {
+        'name': _nameController.text,
+        'email': _emailController.text,
+        'password': _passwordController.text,
+        'role': _selectedRole,
+      };
+
+      if (_selectedRole == 'penjual') {
+        payload['store_name'] = _storeNameController.text;
+      }
+
+      await api.post('/register', data: payload);
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pendaftaran berhasil! Silakan login.')),
+      );
+
+      context.pop();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    // Cek apakah user sedang memilih penjual
+    final isPenjual = _selectedRole == 'penjual';
+
     return Scaffold(
       backgroundColor: AppColors.bg,
       appBar: AppBar(
@@ -21,7 +94,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: AppColors.ink),
-          onPressed: () => context.pop(), // Kembali pakai GoRouter
+          onPressed: () => context.pop(),
         ),
       ),
       body: SafeArea(
@@ -30,23 +103,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Buat akun',
-                style: TextStyle(
+              // Teks Judul Dinamis
+              Text(
+                isPenjual ? 'Buka toko' : 'Buat akun',
+                style: const TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.bold,
-                  fontFamily: 'Fraunces', // Font dari temanmu
+                  fontFamily: 'Fraunces',
                   color: AppColors.ink,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Daftar sebagai pembeli atau buka tokomu sendiri.',
-                style: TextStyle(color: AppColors.muted),
+              Text(
+                isPenjual
+                    ? 'Lengkapi data toko supaya pembeli mengenalmu.'
+                    : 'Daftar sebagai pembeli atau buka tokomu sendiri.',
+                style: const TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 24),
 
-              // Pilihan Role (Pembeli / Penjual)
+              // Pilihan Role
               Row(
                 children: [
                   Expanded(
@@ -54,8 +130,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       title: 'Pembeli',
                       subtitle: 'Belanja kerajinan',
                       icon: Icons.shopping_bag_outlined,
-                      isSelected: _selectedRole == 'Pembeli',
-                      onTap: () => setState(() => _selectedRole = 'Pembeli'),
+                      isSelected: _selectedRole == 'pembeli',
+                      onTap: () => setState(() => _selectedRole = 'pembeli'),
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -64,15 +140,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       title: 'Penjual',
                       subtitle: 'Jual karyamu',
                       icon: Icons.storefront_outlined,
-                      isSelected: _selectedRole == 'Penjual',
-                      onTap: () => setState(() => _selectedRole = 'Penjual'),
+                      isSelected: _selectedRole == 'penjual',
+                      onTap: () => setState(() => _selectedRole = 'penjual'),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 24),
 
-              // Form Input
+              // Form Nama Lengkap
               const Text(
                 'Nama lengkap',
                 style: TextStyle(
@@ -81,9 +157,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const TextField(
-                decoration: InputDecoration(
-                  hintText: 'Andi Saputra',
+              TextField(
+                controller: _nameController,
+                decoration: const InputDecoration(
+                  hintText: 'Rina Rahayu',
                   prefixIcon: Icon(
                     Icons.person_outline,
                     color: AppColors.muted,
@@ -92,6 +169,43 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 16),
 
+              // Form Nama Toko (Hanya muncul jika Penjual)
+              if (isPenjual) ...[
+                const Text(
+                  'Nama toko',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _storeNameController,
+                  decoration: InputDecoration(
+                    hintText: 'Rajut Rina',
+                    prefixIcon: const Icon(
+                      Icons.store_outlined,
+                      color: AppColors.rose,
+                    ), // Ikon marun
+                    // Memberikan border marun saat aktif
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                        color: AppColors.rose,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Tampil di setiap produk & pesananmu.',
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+                const SizedBox(height: 16),
+              ],
+
+              // Form Email
               const Text(
                 'Email',
                 style: TextStyle(
@@ -100,8 +214,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const TextField(
-                decoration: InputDecoration(
+              TextField(
+                controller: _emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
                   hintText: 'nama@email.com',
                   prefixIcon: Icon(
                     Icons.email_outlined,
@@ -111,6 +227,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               const SizedBox(height: 16),
 
+              // Form Password
               const Text(
                 'Password',
                 style: TextStyle(
@@ -119,43 +236,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              const TextField(
-                obscureText: true,
+              TextField(
+                controller: _passwordController,
+                obscureText: _isObscure,
                 decoration: InputDecoration(
                   hintText: 'Minimal 8 karakter',
-                  prefixIcon: Icon(Icons.lock_outline, color: AppColors.muted),
-                  suffixIcon: Icon(
-                    Icons.visibility_off_outlined,
+                  prefixIcon: const Icon(
+                    Icons.lock_outline,
                     color: AppColors.muted,
+                  ),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _isObscure
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      color: AppColors.muted,
+                    ),
+                    onPressed: () {
+                      setState(() => _isObscure = !_isObscure);
+                    },
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-
-              // Syarat & Ketentuan
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Checkbox(
-                    value: true,
-                    onChanged: (value) {},
-                    activeColor: AppColors.rose, // Warna marun dari temanmu
-                  ),
-                  const Expanded(
-                    child: Text(
-                      'Saya setuju dengan Syarat Layanan dan Kebijakan Privasi VannStore.',
-                      style: TextStyle(fontSize: 12, color: AppColors.muted),
-                    ),
-                  ),
-                ],
-              ),
               const SizedBox(height: 24),
 
-              // Tombol Daftar
+              // Tombol Daftar Dinamis
               ElevatedButton(
-                onPressed: () {
-                  // Nanti kita sambungkan ke API di sini
-                },
+                onPressed: _isLoading ? null : _handleRegister,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.rose,
                   foregroundColor: AppColors.onRose,
@@ -164,19 +271,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text(
-                  'Daftar',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                ),
+                child: _isLoading
+                    ? const SizedBox(
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : Text(
+                        isPenjual ? 'Daftar sebagai penjual' : 'Daftar',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
               ),
               const SizedBox(height: 16),
 
-              // Teks "Sudah punya akun?"
               Center(
                 child: TextButton(
-                  onPressed: () {
-                    context.pop(); // Kembali ke Welcome
-                  },
+                  onPressed: () => context.pop(),
                   child: RichText(
                     text: const TextSpan(
                       text: 'Sudah punya akun? ',
@@ -205,7 +321,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  // Widget custom untuk kartu pilihan role
   Widget _buildRoleCard({
     required String title,
     required String subtitle,

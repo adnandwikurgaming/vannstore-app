@@ -94,7 +94,7 @@ class WelcomeScreen extends StatelessWidget {
                   // Teks "Sudah punya akun?"
                   Center(
                     child: TextButton(
-                      onPressed: () {},
+                      onPressed: () => context.push('/login'),
                       child: RichText(
                         text: const TextSpan(
                           text: 'Sudah punya akun? ',
