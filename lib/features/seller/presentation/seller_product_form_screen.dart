@@ -312,7 +312,10 @@ class _SellerProductFormScreenState
                       const SizedBox(height: 16),
 
                       DropdownButtonFormField<int>(
-                        initialValue: _selectedCategoryId,
+                        // `value` supaya jalan di Flutter 3.32; ganti ke `initialValue`
+                        // setelah semua anggota memakai Flutter yang sama (>= 3.35).
+                        // ignore: deprecated_member_use
+                        value: _selectedCategoryId,
                         decoration: const InputDecoration(
                           labelText: 'Kategori Produk',
                           border: OutlineInputBorder(),
