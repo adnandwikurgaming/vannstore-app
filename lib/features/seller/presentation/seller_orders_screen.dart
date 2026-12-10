@@ -1,3 +1,6 @@
+// TODO(Meily): rapikan UI. Pakai widget di lib/shared/widgets/ (VsButton,
+// StatusPill, ProductThumb, LoadingView/ErrorView/EmptyView) dan warna
+// dari AppColors, ganti warna hex yang ditulis langsung.
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 

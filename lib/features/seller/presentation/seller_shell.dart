@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'seller_products_screen.dart';
 import 'seller_orders_screen.dart';
+import 'seller_summary_screen.dart';
 
 class SellerShell extends StatelessWidget {
   const SellerShell({super.key});
@@ -39,6 +40,24 @@ class SellerShell extends StatelessWidget {
               'Selamat datang di halaman pengelolaan toko Anda.',
             ),
             const SizedBox(height: 24),
+
+            // Ringkasan Toko (S1)
+            // TODO(Meily): jadikan tab pertama, bukan menu.
+            _menu(
+              icon: Icons.insights_outlined,
+              title: 'Ringkasan Toko',
+              subtitle: 'Produk, stok, dan pesanan dalam satu layar',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const SellerSummaryScreen(),
+                  ),
+                );
+              },
+            ),
+
+            const SizedBox(height: 12),
 
             // Kelola Produk
             _menu(
