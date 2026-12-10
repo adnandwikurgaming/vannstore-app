@@ -143,13 +143,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               mainAxisAlignment:
                                   MainAxisAlignment.spaceBetween,
                               children: [
-                                IconButton(
-                                  onPressed: () => context.go('/'),
-                                  icon: const Icon(
-                                    Icons.arrow_back_ios_new,
-                                    size: 18,
-                                  ),
-                                ),
+                                const SizedBox(width: 48),
                                 Text(
                                   'Vann Store',
                                   style: AppText.title.copyWith(
@@ -159,7 +153,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 ),
                                 IconButton(
                                   onPressed: () =>
-                                      context.push('/cart'),
+                                      context.go('/cart'),
                                   icon: const Icon(
                                     Icons.shopping_cart_outlined,
                                     size: 21,
@@ -171,7 +165,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             const SizedBox(height: 28),
 
                             Text(
-                              'A LITTLE SOMETHING LOVELY',
+                              'DUKUNG PENGRAJIN LOKAL',
                               style: AppText.label.copyWith(
                                 color: AppColors.rose,
                                 letterSpacing: 1.5,
@@ -181,7 +175,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                             const SizedBox(height: 10),
 
                             Text(
-                              'Explore Products',
+                              'Jelajahi Produk',
                               style: AppText.display,
                             ),
 
@@ -192,7 +186,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               onSubmitted: _searchProducts,
                               decoration: InputDecoration(
                                 hintText:
-                                    'Search handmade products...',
+                                    'Cari produk kerajinan…',
                                 hintStyle: AppText.caption.copyWith(
                                   color: AppColors.muted,
                                 ),
@@ -235,13 +229,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                   MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Browse by category',
+                                  'Kategori',
                                   style: AppText.label.copyWith(
                                     color: AppColors.ink,
                                   ),
                                 ),
                                 Text(
-                                  'Handpicked for you',
+                                  'Pilihan untukmu',
                                   style: AppText.caption.copyWith(
                                     color: AppColors.muted,
                                     fontSize: 10,
@@ -256,7 +250,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                               scrollDirection: Axis.horizontal,
                               child: Row(
                                 children: [
-                                  _categoryChip('All', null),
+                                  _categoryChip('Semua', null),
                                   ..._categories.map(
                                     (category) => _categoryChip(
                                       category.name,
@@ -289,7 +283,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           hasScrollBody: false,
                           child: Center(
                             child: Text(
-                              'No products found.',
+                              'Produk tidak ditemukan.',
                               style: AppText.label.copyWith(
                                 color: AppColors.muted,
                               ),
@@ -351,8 +345,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
         backgroundColor: AppColors.surface,
         labelStyle: AppText.caption.copyWith(
           color: selected ? AppColors.onRose : AppColors.ink2,
-          fontWeight:
-              selected ? FontWeight.w700 : FontWeight.w500,
+          // Ketebalan sama di kedua state: kalau beda, label chip terpilih
+          // terpotong karena lebarnya dihitung dari gaya yang lebih tipis.
+          fontWeight: FontWeight.w600,
         ),
         side: BorderSide(
           color: selected ? AppColors.rose : AppColors.line,
@@ -424,7 +419,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   const SizedBox(height: 4),
 
                   Text(
-                    'Stock: ${product.stock}',
+                    'Stok: ${product.stock}',
                     style: AppText.caption.copyWith(
                       color: AppColors.muted,
                     ),
@@ -513,7 +508,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             const SizedBox(height: 12),
 
             Text(
-              'Unable to load products.',
+              'Gagal memuat produk.',
               style: AppText.label,
               textAlign: TextAlign.center,
             ),
@@ -532,7 +527,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
             ElevatedButton(
               onPressed: _loadCatalog,
-              child: const Text('Try Again'),
+              child: const Text('Coba lagi'),
             ),
           ],
         ),
