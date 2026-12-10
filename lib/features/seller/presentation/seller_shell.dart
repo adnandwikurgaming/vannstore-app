@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
-import 'seller_products_screen.dart';
+import '../../../core/theme/app_colors.dart';
 import 'seller_orders_screen.dart';
+import 'seller_products_screen.dart';
 import 'seller_summary_screen.dart';
 
 class SellerShell extends StatelessWidget {
@@ -10,11 +11,30 @@ class SellerShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final uri = GoRouterState.of(context).uri;
+    final selectedIndex = uri.queryParameters['tab'] == 'orders'
+        ? 2
+        : uri.path == '/seller/products'
+        ? 1
+        : 0;
+
+    final title = switch (selectedIndex) {
+      1 => 'Kelola Produk',
+      2 => 'Kelola Pesanan',
+      _ => 'Ringkasan Toko',
+    };
+
+    final Widget screen = switch (selectedIndex) {
+      1 => const SellerProductsScreen(showAppBar: false),
+      2 => const SellerOrdersScreen(showAppBar: false),
+      _ => const SellerSummaryScreen(showAppBar: false),
+    };
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF6F3),
+      backgroundColor: AppColors.bg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFAF6F3),
-        title: const Text('Vann Store'),
+        backgroundColor: AppColors.bg,
+        title: Text(title),
         actions: [
           IconButton(
             onPressed: () => context.go('/'),
@@ -23,102 +43,54 @@ class SellerShell extends StatelessWidget {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Dashboard Penjual',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-              ),
+      body: screen,
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          backgroundColor: AppColors.surface,
+          indicatorColor: AppColors.roseSoft,
+          labelTextStyle: WidgetStateProperty.resolveWith<TextStyle>((states) {
+            final selected = states.contains(WidgetState.selected);
+            return TextStyle(
+              color: selected ? AppColors.rose : AppColors.ink2,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            );
+          }),
+          iconTheme: WidgetStateProperty.resolveWith<IconThemeData>((states) {
+            final selected = states.contains(WidgetState.selected);
+            return IconThemeData(
+              color: selected ? AppColors.rose : AppColors.ink2,
+            );
+          }),
+        ),
+        child: NavigationBar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: (index) {
+            if (index == 1) {
+              context.go('/seller/products');
+            } else if (index == 2) {
+              context.go('/seller?tab=orders');
+            } else {
+              context.go('/seller');
+            }
+          },
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.space_dashboard_outlined),
+              selectedIcon: Icon(Icons.space_dashboard),
+              label: 'Ringkasan',
             ),
-            const SizedBox(height: 8),
-            const Text(
-              'Selamat datang di halaman pengelolaan toko Anda.',
+            NavigationDestination(
+              icon: Icon(Icons.inventory_2_outlined),
+              selectedIcon: Icon(Icons.inventory_2),
+              label: 'Produk',
             ),
-            const SizedBox(height: 24),
-
-            // Ringkasan Toko (S1)
-            // TODO(Meily): jadikan tab pertama, bukan menu.
-            _menu(
-              icon: Icons.insights_outlined,
-              title: 'Ringkasan Toko',
-              subtitle: 'Produk, stok, dan pesanan dalam satu layar',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const SellerSummaryScreen(),
-                  ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 12),
-
-            // Kelola Produk
-            _menu(
-              icon: Icons.inventory_2_outlined,
-              title: 'Kelola Produk',
-              subtitle: 'Tambah dan perbarui produk toko',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const SellerProductsScreen(),
-                  ),
-                );
-              },
-            ),
-
-            const SizedBox(height: 12),
-
-            // Kelola Pesanan
-            _menu(
-              icon: Icons.receipt_long_outlined,
-              title: 'Kelola Pesanan',
-              subtitle: 'Lihat dan proses pesanan pembeli',
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const SellerOrdersScreen(),
-                  ),
-                );
-              },
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined),
+              selectedIcon: Icon(Icons.receipt_long),
+              label: 'Pesanan',
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _menu({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(16),
-        leading: Icon(
-          icon,
-          color: const Color(0xFF91485B),
-          size: 30,
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
       ),
     );
   }

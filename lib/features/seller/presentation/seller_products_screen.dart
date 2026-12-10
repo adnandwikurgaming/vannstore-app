@@ -1,6 +1,3 @@
-// TODO(Meily): rapikan UI. Pakai widget di lib/shared/widgets/ (VsButton,
-// StatusPill, ProductThumb, LoadingView/ErrorView/EmptyView) dan warna
-// dari AppColors, ganti warna hex yang ditulis langsung.
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -9,16 +6,19 @@ import '../../../core/format.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../models/product.dart';
+import '../../../shared/widgets/product_thumb.dart';
 import '../../../shared/widgets/state_views.dart';
+import '../../../shared/widgets/vs_button.dart';
 import '../data/seller_repository.dart';
 import 'seller_product_form_screen.dart';
 
 class SellerProductsScreen extends StatefulWidget {
-  const SellerProductsScreen({super.key});
+  const SellerProductsScreen({super.key, this.showAppBar = true});
+
+  final bool showAppBar;
 
   @override
-  State<SellerProductsScreen> createState() =>
-      _SellerProductsScreenState();
+  State<SellerProductsScreen> createState() => _SellerProductsScreenState();
 }
 
 class _SellerProductsScreenState extends State<SellerProductsScreen> {
@@ -74,9 +74,7 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
   Future<void> _openCreate() async {
     final created = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(
-        builder: (_) => const SellerProductFormScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const SellerProductFormScreen()),
     );
 
     if (created == true && mounted) {
@@ -88,9 +86,7 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
     final updated = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => SellerProductFormScreen(
-          product: product,
-        ),
+        builder: (_) => SellerProductFormScreen(product: product),
       ),
     );
 
@@ -102,10 +98,10 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF6F3),
-      appBar: AppBar(
-        title: const Text('Kelola Produk'),
-      ),
+      backgroundColor: AppColors.bg,
+      appBar: widget.showAppBar
+          ? AppBar(title: const Text('Kelola Produk'))
+          : null,
       body: Column(
         children: [
           Padding(
@@ -132,10 +128,12 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton.filled(
+                VsButton(
+                  label: 'Cari',
+                  variant: VsButtonVariant.secondary,
+                  expand: false,
+                  icon: Icons.search,
                   onPressed: _loadProducts,
-                  icon: const Icon(Icons.search),
-                  tooltip: 'Cari',
                 ),
               ],
             ),
@@ -146,7 +144,7 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openCreate,
         backgroundColor: AppColors.rose,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.surface,
         icon: const Icon(Icons.add),
         label: const Text('Tambah Produk'),
       ),
@@ -159,10 +157,7 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
     }
 
     if (_error != null) {
-      return ErrorView(
-        message: _error!,
-        onRetry: _loadProducts,
-      );
+      return ErrorView(message: _error!, onRetry: _loadProducts);
     }
 
     if (_products.isEmpty) {
@@ -196,11 +191,7 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(
-                      Icons.inventory_2_outlined,
-                      size: 38,
-                      color: AppColors.rose,
-                    ),
+                    ProductThumb(url: product.photoUrl, size: 56),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
@@ -216,7 +207,7 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                           Text(
                             rupiah(product.price),
                             style: AppText.body.copyWith(
-                              color: AppColors.roseDeep,
+                              color: AppColors.rose,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -237,10 +228,7 @@ class _SellerProductsScreenState extends State<SellerProductsScreen> {
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.edit_outlined,
-                      color: AppColors.muted,
-                    ),
+                    const Icon(Icons.edit_outlined, color: AppColors.muted),
                   ],
                 ),
               ),
