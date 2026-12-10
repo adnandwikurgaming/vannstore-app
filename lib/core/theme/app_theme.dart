@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
+import 'app_text.dart';
 
 ThemeData buildAppTheme() {
   final base = ThemeData(
@@ -16,7 +16,7 @@ ThemeData buildAppTheme() {
     scaffoldBackgroundColor: AppColors.bg,
   );
   return base.copyWith(
-    textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme)
+    textTheme: AppText.textTheme(base.textTheme)
         .apply(bodyColor: AppColors.ink, displayColor: AppColors.ink),
     appBarTheme: AppBarTheme(
       backgroundColor: AppColors.bg,
@@ -24,8 +24,7 @@ ThemeData buildAppTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: GoogleFonts.fraunces(
-          fontSize: 20, fontWeight: FontWeight.w600, color: AppColors.ink),
+      titleTextStyle: AppText.title,
     ),
     dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
     inputDecorationTheme: InputDecorationTheme(
@@ -41,7 +40,7 @@ ThemeData buildAppTheme() {
       focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: AppColors.rose, width: 1.5)),
-      hintStyle: const TextStyle(color: AppColors.muted),
+      hintStyle: AppText.body.copyWith(color: AppColors.muted),
     ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );

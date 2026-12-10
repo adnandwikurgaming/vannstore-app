@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/api/api_client.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -106,12 +107,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               // Teks Judul Dinamis
               Text(
                 isPenjual ? 'Buka toko' : 'Buat akun',
-                style: const TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Fraunces',
-                  color: AppColors.ink,
-                ),
+                style: AppText.display,
               ),
               const SizedBox(height: 8),
               Text(
@@ -200,7 +196,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 4),
                 const Text(
                   'Tampil di setiap produk & pesananmu.',
-                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                  style: TextStyle(fontSize: AppText.sizeCaption, color: AppColors.muted),
                 ),
                 const SizedBox(height: 16),
               ],
@@ -283,7 +279,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     : Text(
                         isPenjual ? 'Daftar sebagai penjual' : 'Daftar',
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: AppText.sizeHeading,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -294,12 +290,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: TextButton(
                   onPressed: () => context.pop(),
                   child: RichText(
-                    text: const TextSpan(
+                    text: TextSpan(
                       text: 'Sudah punya akun? ',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontFamily: 'PlusJakartaSans',
-                      ),
+                      style: AppText.body.copyWith(color: AppColors.muted),
                       children: [
                         TextSpan(
                           text: 'Masuk',
@@ -366,13 +359,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
               title,
               style: const TextStyle(
                 fontWeight: FontWeight.bold,
-                fontSize: 16,
+                fontSize: AppText.sizeHeading,
                 color: AppColors.ink,
               ),
             ),
             Text(
               subtitle,
-              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              style: const TextStyle(fontSize: AppText.sizeCaption, color: AppColors.muted),
             ),
           ],
         ),

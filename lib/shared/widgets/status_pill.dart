@@ -22,7 +22,7 @@ class StatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
-      child: Text(label ?? status.label, style: AppText.label.copyWith(color: fg, fontSize: 11)),
+      child: Text(label ?? status.label, style: AppText.label.copyWith(color: fg, fontSize: AppText.sizeCaption)),
     );
   }
 }

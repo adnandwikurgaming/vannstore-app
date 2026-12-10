@@ -8,6 +8,7 @@ import '../../../shared/widgets/state_views.dart';
 import '../../../shared/widgets/status_pill.dart';
 import '../../../shared/widgets/vs_button.dart';
 import '../data/seller_repository.dart';
+import '../../../core/theme/app_text.dart';
 
 class SellerOrdersScreen extends StatefulWidget {
   const SellerOrdersScreen({super.key, this.showAppBar = true});
@@ -116,7 +117,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                 children: [
                   const Text(
                     'Detail Pesanan',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: AppText.sizeTitle, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
 
@@ -164,7 +165,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                   Text(
                     'Total: ${rupiah((order['total'] as num?)?.toInt() ?? 0)}',
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: AppText.sizeHeading,
                       fontWeight: FontWeight.bold,
                     ),
                   ),

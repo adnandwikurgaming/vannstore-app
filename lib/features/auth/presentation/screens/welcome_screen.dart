@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -46,21 +47,15 @@ class WelcomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Karya tangan,\ndibuat dengan hati.',
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      height: 1.2,
-                      color: AppColors.ink, // Warna dari temanmu
-                      fontFamily: 'Fraunces', // Font dari temanmu
-                    ),
+                    style: AppText.display,
                   ),
                   const SizedBox(height: 16),
                   const Text(
                     'Rajutan, anyaman, kerajinan kayu, perhiasan, dan lukisan langsung dari perajinnya.',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppText.sizeBody,
                       color: AppColors.ink2,
                       height: 1.5,
                     ),
@@ -84,7 +79,7 @@ class WelcomeScreen extends StatelessWidget {
                     child: const Text(
                       'Mulai sekarang',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppText.sizeHeading,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -96,12 +91,9 @@ class WelcomeScreen extends StatelessWidget {
                     child: TextButton(
                       onPressed: () => context.push('/login'),
                       child: RichText(
-                        text: const TextSpan(
-                          text: 'Sudah punya akun? ',
-                          style: TextStyle(
-                            color: AppColors.muted,
-                            fontFamily: 'PlusJakartaSans',
-                          ),
+                        text: TextSpan(
+                      text: 'Sudah punya akun? ',
+                      style: AppText.body.copyWith(color: AppColors.muted),
                           children: [
                             TextSpan(
                               text: 'Masuk',

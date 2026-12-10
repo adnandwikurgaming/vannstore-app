@@ -8,6 +8,7 @@ import '../../../shared/widgets/product_thumb.dart';
 import '../../../shared/widgets/state_views.dart';
 import '../../../shared/widgets/status_pill.dart';
 import '../data/seller_repository.dart';
+import '../../../core/theme/app_text.dart';
 
 /// S1 Ringkasan Toko.
 class SellerSummaryScreen extends StatefulWidget {
@@ -233,7 +234,7 @@ class _SectionTitle extends StatelessWidget {
     title,
     style: const TextStyle(
       color: AppColors.ink,
-      fontSize: 18,
+      fontSize: AppText.sizeHeading,
       fontWeight: FontWeight.bold,
     ),
   );
@@ -291,7 +292,7 @@ class _StatTile extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: AppColors.ink,
-                    fontSize: 20,
+                    fontSize: AppText.sizeTitle,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -300,7 +301,7 @@ class _StatTile extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.ink2, fontSize: 12),
+                  style: const TextStyle(color: AppColors.ink2, fontSize: AppText.sizeCaption),
                 ),
               ],
             ),

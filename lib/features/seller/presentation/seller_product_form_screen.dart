@@ -8,6 +8,7 @@ import '../../../shared/widgets/state_views.dart';
 import '../../../shared/widgets/vs_button.dart';
 import '../../catalog/catalog_repository.dart';
 import '../data/seller_repository.dart';
+import '../../../core/theme/app_text.dart';
 
 class SellerProductFormScreen extends StatefulWidget {
   const SellerProductFormScreen({super.key, this.product});
@@ -227,7 +228,7 @@ class _SellerProductFormScreenState extends State<SellerProductFormScreen> {
                 children: [
                   const Text(
                     'Informasi Produk',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: AppText.sizeTitle, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 20),
 

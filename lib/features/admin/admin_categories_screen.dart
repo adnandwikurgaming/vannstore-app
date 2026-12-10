@@ -100,7 +100,7 @@ class _CategoryTile extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(category.name, style: AppText.heading.copyWith(fontSize: 14)),
+              Text(category.name, style: AppText.heading.copyWith(fontSize: AppText.sizeBody)),
               Text(category.slug, style: AppText.caption),
             ]),
           ),

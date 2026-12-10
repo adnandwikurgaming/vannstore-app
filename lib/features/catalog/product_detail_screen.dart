@@ -280,7 +280,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 Text(
                   rupiah(product.price),
                   style: AppText.price.copyWith(
-                    fontSize: 23,
+                    fontSize: AppText.sizeTitle,
                   ),
                 ),
 
@@ -386,7 +386,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         child: Text(
                           '$_quantity',
                           style: AppText.heading.copyWith(
-                            fontSize: 18,
+                            fontSize: AppText.sizeHeading,
                           ),
                         ),
                       ),

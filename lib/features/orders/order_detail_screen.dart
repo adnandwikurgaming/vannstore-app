@@ -62,7 +62,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               children: [
                 _Card(children: [
                   Row(children: [
-                    Expanded(child: Text(order.code, style: AppText.title.copyWith(fontSize: 18))),
+                    Expanded(child: Text(order.code, style: AppText.title.copyWith(fontSize: AppText.sizeHeading))),
                     StatusPill(status: order.status, label: order.statusLabel),
                   ]),
                   const SizedBox(height: 4),
@@ -79,7 +79,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   Row(children: [
                     const Icon(Icons.storefront_outlined, size: 18, color: AppColors.rose),
                     const SizedBox(width: 8),
-                    Text(order.seller?.displayName ?? 'Toko', style: AppText.heading.copyWith(fontSize: 14)),
+                    Text(order.seller?.displayName ?? 'Toko', style: AppText.heading.copyWith(fontSize: AppText.sizeBody)),
                   ]),
                   const SizedBox(height: 12),
                   for (final item in order.items) ...[
@@ -105,7 +105,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   Row(children: [
                     Text('Total', style: AppText.heading),
                     const Spacer(),
-                    Text(rupiah(order.total), style: AppText.price.copyWith(fontSize: 18)),
+                    Text(rupiah(order.total), style: AppText.price.copyWith(fontSize: AppText.sizeHeading)),
                   ]),
                 ]),
                 _Card(children: [

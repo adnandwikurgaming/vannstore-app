@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/api/api_client.dart';
 import '../../../../core/storage/token_storage.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_text.dart';
 import '../../data/auth_repository.dart'; // Tambahkan ini untuk CurrentUser
 
 class LoginScreen extends StatefulWidget {
@@ -118,14 +119,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'Selamat datang',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Fraunces',
-                  color: AppColors.ink,
-                ),
+                style: AppText.display,
               ),
               const SizedBox(height: 8),
               const Text(
@@ -201,7 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           _errorMessage!,
                           style: const TextStyle(
                             color: Colors.red,
-                            fontSize: 13,
+                            fontSize: AppText.sizeBody,
                           ),
                         ),
                       ),
@@ -232,7 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     : const Text(
                         'Masuk',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: AppText.sizeHeading,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -242,12 +238,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: TextButton(
                   onPressed: () => context.push('/register'),
                   child: RichText(
-                    text: const TextSpan(
+                    text: TextSpan(
                       text: 'Belum punya akun? ',
-                      style: TextStyle(
-                        color: AppColors.muted,
-                        fontFamily: 'PlusJakartaSans',
-                      ),
+                      style: AppText.body.copyWith(color: AppColors.muted),
                       children: [
                         TextSpan(
                           text: 'Daftar',
