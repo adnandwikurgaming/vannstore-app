@@ -1,11 +1,50 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../auth/data/auth_repository.dart';
+import '../../cart/cart_provider.dart';
 import 'seller_products_screen.dart';
 import 'seller_orders_screen.dart';
 
 class SellerShell extends StatelessWidget {
   const SellerShell({super.key});
+
+  Future<void> _logout(BuildContext context) async {
+    // Tampilkan dialog konfirmasi (opsional tapi disarankan)
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Konfirmasi'),
+        content: const Text('Yakin ingin keluar?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    if (!context.mounted) return;
+
+    // Proses Logout
+    final authRepo = context.read<AuthRepository>();
+    final cart = context.read<CartProvider>();
+
+    await authRepo.logout();
+    cart.clear();
+
+    if (context.mounted) {
+      context.go('/welcome');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +55,7 @@ class SellerShell extends StatelessWidget {
         title: const Text('Vann Store'),
         actions: [
           IconButton(
-            onPressed: () => context.go('/'),
+            onPressed: () => _logout(context),
             icon: const Icon(Icons.logout),
             tooltip: 'Keluar',
           ),
@@ -29,15 +68,10 @@ class SellerShell extends StatelessWidget {
           children: [
             const Text(
               'Dashboard Penjual',
-              style: TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Selamat datang di halaman pengelolaan toko Anda.',
-            ),
+            const Text('Selamat datang di halaman pengelolaan toko Anda.'),
             const SizedBox(height: 24),
 
             // Kelola Produk
@@ -65,9 +99,7 @@ class SellerShell extends StatelessWidget {
               onTap: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(
-                    builder: (_) => const SellerOrdersScreen(),
-                  ),
+                  MaterialPageRoute(builder: (_) => const SellerOrdersScreen()),
                 );
               },
             ),
@@ -86,17 +118,8 @@ class SellerShell extends StatelessWidget {
     return Card(
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
-        leading: Icon(
-          icon,
-          color: const Color(0xFF91485B),
-          size: 30,
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+        leading: Icon(icon, color: const Color(0xFF91485B), size: 30),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(subtitle),
         trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
