@@ -87,7 +87,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             label: 'Lihat',
             textColor: Colors.white,
             onPressed: () {
-              context.push('/cart');
+              context.go('/cart');
             },
           ),
         ),
@@ -202,12 +202,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.bg,
         title: Text(
-          'Product Detail',
+          'Detail Produk',
           style: AppText.heading,
         ),
         actions: [
           IconButton(
-            onPressed: () => context.push('/cart'),
+            onPressed: () => context.go('/cart'),
             icon: const Icon(Icons.shopping_cart_outlined),
           ),
           const SizedBox(width: 8),
@@ -221,7 +221,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               ? _buildError()
               : _product == null
                   ? const Center(
-                      child: Text('Product not found.'),
+                      child: Text('Produk tidak ditemukan.'),
                     )
                   : _buildContent(_product!),
     );
@@ -305,7 +305,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Sold by',
+                              'Dijual oleh',
                               style: AppText.caption,
                             ),
                             const SizedBox(height: 3),
@@ -324,7 +324,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 const SizedBox(height: 24),
 
                 Text(
-                  'Product Description',
+                  'Deskripsi Produk',
                   style: AppText.heading,
                 ),
 
@@ -344,14 +344,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 Row(
                   children: [
                     Text(
-                      'Availability',
+                      'Ketersediaan',
                       style: AppText.heading,
                     ),
                     const Spacer(),
                     Text(
                       isAvailable
-                          ? 'In Stock (${product.stock})'
-                          : 'Out of Stock',
+                          ? 'Tersedia (${product.stock})'
+                          : 'Stok habis',
                       style: AppText.label.copyWith(
                         color: isAvailable
                             ? Colors.green.shade700
@@ -364,7 +364,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 if (isAvailable) ...[
                   const SizedBox(height: 22),
                   Text(
-                    'Quantity',
+                    'Jumlah',
                     style: AppText.heading,
                   ),
                   const SizedBox(height: 12),
@@ -424,8 +424,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 icon: const Icon(Icons.shopping_bag_outlined),
                 label: Text(
                   isAvailable
-                      ? 'Add to Cart'
-                      : 'Out of Stock',
+                      ? 'Tambah ke Keranjang'
+                      : 'Stok habis',
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.roseDeep,
@@ -490,7 +490,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Unable to load product.',
+              'Gagal memuat produk.',
               style: AppText.heading,
             ),
             const SizedBox(height: 8),
@@ -504,7 +504,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _loadProduct,
-              child: const Text('Try Again'),
+              child: const Text('Coba lagi'),
             ),
           ],
         ),
