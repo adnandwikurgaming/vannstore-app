@@ -17,6 +17,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _storeNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
 
   String _selectedRole = 'pembeli'; // Default awal pembeli
   bool _isObscure = true;
@@ -28,6 +29,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _storeNameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmController.dispose();
     super.dispose();
   }
 
@@ -37,6 +39,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
         _passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Mohon lengkapi semua data')),
+      );
+      return;
+    }
+
+    if (_passwordController.text.length < 8) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password minimal 8 karakter')),
+      );
+      return;
+    }
+
+    if (_passwordController.text != _confirmController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Konfirmasi password tidak sama')),
       );
       return;
     }
@@ -57,6 +73,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'name': _nameController.text,
         'email': _emailController.text,
         'password': _passwordController.text,
+        // Backend memakai aturan "confirmed": wajib ada password_confirmation.
+        'password_confirmation': _confirmController.text,
         'role': _selectedRole,
       };
 
@@ -251,6 +269,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onPressed: () {
                       setState(() => _isObscure = !_isObscure);
                     },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Form Konfirmasi Password
+              const Text(
+                'Konfirmasi password',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _confirmController,
+                obscureText: _isObscure,
+                decoration: const InputDecoration(
+                  hintText: 'Ulangi password',
+                  prefixIcon: Icon(
+                    Icons.lock_outline,
+                    color: AppColors.muted,
                   ),
                 ),
               ),
