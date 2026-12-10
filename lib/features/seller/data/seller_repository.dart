@@ -1,3 +1,6 @@
+import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
+
 import '../../../core/api/api_client.dart';
 import '../../../models/order.dart';
 import '../../../models/paginated.dart';
@@ -30,29 +33,50 @@ class SellerRepository {
     );
   }
 
+  /// Foto produk yang dipilih penjual (sudah dikecilkan oleh image_picker).
+  /// Dikirim sebagai field `photo` (multipart).
+  Future<FormData> _productForm(
+    Map<String, dynamic> fields,
+    XFile? photo,
+  ) async {
+    final form = FormData.fromMap(fields);
+    if (photo != null) {
+      form.files.add(MapEntry(
+        'photo',
+        MultipartFile.fromBytes(
+          await photo.readAsBytes(),
+          filename: photo.name.isNotEmpty ? photo.name : 'foto.jpg',
+        ),
+      ));
+    }
+    return form;
+  }
+
+  Product _parse(dynamic res) {
+    final data = (res as Map)['data'] ?? res;
+    return Product.fromJson(Map<String, dynamic>.from(data as Map));
+  }
+
   Future<Product> createProduct({
     required String name,
     required String description,
     required int price,
     required int stock,
     required int categoryId,
+    XFile? photo,
   }) async {
+    final fields = {
+      'name': name,
+      'description': description,
+      'price': price,
+      'stock': stock,
+      'category_id': categoryId,
+    };
     final res = await _api.post(
       '/seller/products',
-      data: {
-        'name': name,
-        'description': description,
-        'price': price,
-        'stock': stock,
-        'category_id': categoryId,
-      },
+      data: photo == null ? fields : await _productForm(fields, photo),
     );
-
-    final data = (res as Map)['data'] ?? res;
-
-    return Product.fromJson(
-      Map<String, dynamic>.from(data as Map),
-    );
+    return _parse(res);
   }
 
   Future<Product> updateProduct({
@@ -62,23 +86,25 @@ class SellerRepository {
     required int price,
     required int stock,
     required int categoryId,
+    XFile? photo,
   }) async {
-    final res = await _api.patch(
+    final fields = {
+      'name': name,
+      'description': description,
+      'price': price,
+      'stock': stock,
+      'category_id': categoryId,
+    };
+    if (photo == null) {
+      return _parse(await _api.patch('/seller/products/$productId', data: fields));
+    }
+    // PHP tidak membaca file multipart pada PATCH, jadi kirim POST dengan
+    // method spoofing Laravel (_method=PATCH).
+    final res = await _api.post(
       '/seller/products/$productId',
-      data: {
-        'name': name,
-        'description': description,
-        'price': price,
-        'stock': stock,
-        'category_id': categoryId,
-      },
+      data: await _productForm({...fields, '_method': 'PATCH'}, photo),
     );
-
-    final data = (res as Map)['data'] ?? res;
-
-    return Product.fromJson(
-      Map<String, dynamic>.from(data as Map),
-    );
+    return _parse(res);
   }
 
   Future<void> updateStock({

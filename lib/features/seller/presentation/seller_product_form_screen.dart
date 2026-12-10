@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -30,6 +33,9 @@ class _SellerProductFormScreenState extends State<SellerProductFormScreen> {
 
   List<dynamic> _categories = [];
   int? _selectedCategoryId;
+
+  XFile? _photo;
+  Uint8List? _photoBytes;
 
   bool _loadingCategories = true;
   bool _saving = false;
@@ -98,6 +104,96 @@ class _SellerProductFormScreenState extends State<SellerProductFormScreen> {
     }
   }
 
+  Future<void> _pickPhoto() async {
+    final source = await showModalBottomSheet<ImageSource>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Pilih dari galeri'),
+              onTap: () => Navigator.pop(context, ImageSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: const Text('Ambil foto'),
+              onTap: () => Navigator.pop(context, ImageSource.camera),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null) return;
+
+    try {
+      // Dikecilkan & dikompres di HP supaya jauh di bawah batas 2 MB backend.
+      final file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1080,
+        maxHeight: 1080,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      setState(() {
+        _photo = file;
+        _photoBytes = bytes;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengambil foto: $e')),
+      );
+    }
+  }
+
+  Widget _photoPicker() {
+    final existing = widget.product?.photoUrl;
+    final Widget preview;
+    if (_photoBytes != null) {
+      preview = Image.memory(_photoBytes!, fit: BoxFit.cover);
+    } else if (existing != null && existing.isNotEmpty) {
+      preview = Image.network(
+        existing,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const _PhotoPlaceholder(),
+      );
+    } else {
+      preview = const _PhotoPlaceholder();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AspectRatio(
+          aspectRatio: 1,
+          child: Material(
+            color: AppColors.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+              side: const BorderSide(color: AppColors.line),
+            ),
+            child: InkWell(onTap: _saving ? null : _pickPhoto, child: preview),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: _saving ? null : _pickPhoto,
+          icon: const Icon(Icons.add_a_photo_outlined),
+          label: Text(
+            _photoBytes != null || (existing?.isNotEmpty ?? false)
+                ? 'Ganti foto'
+                : 'Tambah foto',
+          ),
+        ),
+      ],
+    );
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -126,6 +222,7 @@ class _SellerProductFormScreenState extends State<SellerProductFormScreen> {
           price: price,
           stock: stock,
           categoryId: _selectedCategoryId!,
+          photo: _photo,
         );
       } else {
         await repository.createProduct(
@@ -134,6 +231,7 @@ class _SellerProductFormScreenState extends State<SellerProductFormScreen> {
           price: price,
           stock: stock,
           categoryId: _selectedCategoryId!,
+          photo: _photo,
         );
       }
 
@@ -232,6 +330,9 @@ class _SellerProductFormScreenState extends State<SellerProductFormScreen> {
                   ),
                   const SizedBox(height: 20),
 
+                  _photoPicker(),
+                  const SizedBox(height: 16),
+
                   TextFormField(
                     controller: _nameController,
                     decoration: const InputDecoration(
@@ -316,6 +417,25 @@ class _SellerProductFormScreenState extends State<SellerProductFormScreen> {
                 ],
               ),
             ),
+    );
+  }
+}
+
+class _PhotoPlaceholder extends StatelessWidget {
+  const _PhotoPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.add_photo_alternate_outlined,
+            size: 40, color: AppColors.muted),
+        const SizedBox(height: 8),
+        Text('Ketuk untuk menambah foto produk',
+            style: AppText.bodyMuted),
+        Text('JPG / PNG / WEBP', style: AppText.caption),
+      ],
     );
   }
 }
