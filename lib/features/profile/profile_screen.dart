@@ -7,6 +7,7 @@ import '../../shared/widgets/state_views.dart';
 import '../../shared/widgets/vs_button.dart';
 import '../auth/data/auth_repository.dart';
 import '../cart/cart_provider.dart';
+import '../../core/theme/app_text.dart';
 
 /// Halaman Profil, dipakai semua role.
 class ProfileScreen extends StatefulWidget {
@@ -124,7 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Text(
                     initial,
                     style: const TextStyle(
-                      fontSize: 40,
+                      fontSize: AppText.sizeHero,
                       fontWeight: FontWeight.bold,
                       color: AppColors.rose,
                     ),
@@ -136,7 +137,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Text(
                   user.name,
                   style: const TextStyle(
-                    fontSize: 22,
+                    fontSize: AppText.sizeTitle,
                     fontWeight: FontWeight.bold,
                     color: AppColors.ink,
                   ),

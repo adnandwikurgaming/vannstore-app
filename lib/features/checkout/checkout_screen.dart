@@ -162,7 +162,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('Total bayar', style: AppText.caption),
-                Text(rupiah(cart.total), style: AppText.price.copyWith(fontSize: 18)),
+                Text(rupiah(cart.total), style: AppText.price.copyWith(fontSize: AppText.sizeHeading)),
               ],
             ),
             const SizedBox(width: 16),
@@ -204,7 +204,7 @@ class _SummaryCard extends StatelessWidget {
           Row(children: [
             const Icon(Icons.storefront_outlined, size: 18, color: AppColors.rose),
             const SizedBox(width: 8),
-            Text(storeName, style: AppText.heading.copyWith(fontSize: 14)),
+            Text(storeName, style: AppText.heading.copyWith(fontSize: AppText.sizeBody)),
           ]),
           const SizedBox(height: 12),
           for (final item in items) ...[
@@ -230,7 +230,7 @@ class _SummaryCard extends StatelessWidget {
           Row(children: [
             Text('Subtotal', style: AppText.bodyMuted),
             const Spacer(),
-            Text(rupiah(subtotal), style: AppText.heading.copyWith(fontSize: 14)),
+            Text(rupiah(subtotal), style: AppText.heading.copyWith(fontSize: AppText.sizeBody)),
           ]),
         ],
       ),

@@ -94,7 +94,7 @@ class _SellerGroup extends StatelessWidget {
             child: Row(children: [
               const Icon(Icons.storefront_outlined, size: 18, color: AppColors.rose),
               const SizedBox(width: 8),
-              Expanded(child: Text(storeName, style: AppText.heading.copyWith(fontSize: 14))),
+              Expanded(child: Text(storeName, style: AppText.heading.copyWith(fontSize: AppText.sizeBody))),
             ]),
           ),
           const Divider(),
@@ -105,7 +105,7 @@ class _SellerGroup extends StatelessWidget {
             child: Row(children: [
               Text('Subtotal toko', style: AppText.bodyMuted),
               const Spacer(),
-              Text(rupiah(subtotal), style: AppText.heading.copyWith(fontSize: 14)),
+              Text(rupiah(subtotal), style: AppText.heading.copyWith(fontSize: AppText.sizeBody)),
             ]),
           ),
         ],
@@ -137,7 +137,7 @@ class _CartRow extends StatelessWidget {
               children: [
                 Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.body.copyWith(fontWeight: FontWeight.w600)),
                 const SizedBox(height: 4),
-                Text(rupiah(item.price), style: AppText.price.copyWith(fontSize: 14)),
+                Text(rupiah(item.price), style: AppText.price.copyWith(fontSize: AppText.sizeBody)),
                 if (outOfStock || lowStock) ...[
                   const SizedBox(height: 4),
                   Text(
@@ -191,7 +191,7 @@ class _TotalBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Total', style: AppText.caption),
-              Text(rupiah(total), style: AppText.price.copyWith(fontSize: 18)),
+              Text(rupiah(total), style: AppText.price.copyWith(fontSize: AppText.sizeHeading)),
             ],
           ),
           const SizedBox(width: 16),

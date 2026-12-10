@@ -39,7 +39,7 @@ class VsButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 8)],
-              Text(label, style: AppText.label.copyWith(fontSize: 15, color: fg)),
+              Text(label, style: AppText.label.copyWith(fontSize: AppText.sizeBody, color: fg)),
             ],
           );
     final button = Material(

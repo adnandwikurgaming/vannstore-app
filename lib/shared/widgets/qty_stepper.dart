@@ -24,7 +24,7 @@ class QtyStepper extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _btn(Icons.remove_rounded, value > min ? () => onChanged(value - 1) : null),
-          SizedBox(width: 28, child: Text('$value', textAlign: TextAlign.center, style: AppText.heading.copyWith(fontSize: 14))),
+          SizedBox(width: 28, child: Text('$value', textAlign: TextAlign.center, style: AppText.heading.copyWith(fontSize: AppText.sizeBody))),
           _btn(Icons.add_rounded, value < max ? () => onChanged(value + 1) : null),
         ],
       ),

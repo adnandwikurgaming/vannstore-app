@@ -193,7 +193,7 @@ class _OrderCard extends StatelessWidget {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(order.seller?.displayName ?? 'Toko',
-                      style: AppText.heading.copyWith(fontSize: 14), overflow: TextOverflow.ellipsis),
+                      style: AppText.heading.copyWith(fontSize: AppText.sizeBody), overflow: TextOverflow.ellipsis),
                 ),
                 StatusPill(status: order.status, label: order.statusLabel),
               ]),

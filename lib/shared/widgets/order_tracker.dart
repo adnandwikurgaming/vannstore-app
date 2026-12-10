@@ -37,7 +37,7 @@ class OrderTracker extends StatelessWidget {
                     _labels[i],
                     textAlign: TextAlign.center,
                     style: AppText.caption.copyWith(
-                      fontSize: 11,
+                      fontSize: AppText.sizeCaption,
                       color: i <= current ? AppColors.ink : AppColors.muted,
                       fontWeight: i == current ? FontWeight.w700 : FontWeight.w500,
                     ),

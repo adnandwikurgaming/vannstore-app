@@ -238,7 +238,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                   'Pilihan untukmu',
                                   style: AppText.caption.copyWith(
                                     color: AppColors.muted,
-                                    fontSize: 10,
+                                    fontSize: AppText.sizeCaption,
                                   ),
                                 ),
                               ],
@@ -330,32 +330,34 @@ class _CatalogScreenState extends State<CatalogScreen> {
   Widget _categoryChip(String label, int? categoryId) {
     final selected = _selectedCategoryId == categoryId;
 
+    // Chip buatan sendiri: ChoiceChip bawaan memotong label yang terpilih.
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: selected,
-        onSelected: (_) {
-          setState(() {
-            _selectedCategoryId = categoryId;
-          });
-          _loadCatalog();
-        },
-        selectedColor: AppColors.rose,
-        backgroundColor: AppColors.surface,
-        labelStyle: AppText.caption.copyWith(
-          color: selected ? AppColors.onRose : AppColors.ink2,
-          // Ketebalan sama di kedua state: kalau beda, label chip terpilih
-          // terpotong karena lebarnya dihitung dari gaya yang lebih tipis.
-          fontWeight: FontWeight.w600,
+      child: Material(
+        color: selected ? AppColors.rose : AppColors.surface,
+        shape: StadiumBorder(
+          side: BorderSide(color: selected ? AppColors.rose : AppColors.line),
         ),
-        side: BorderSide(
-          color: selected ? AppColors.rose : AppColors.line,
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: () {
+            setState(() {
+              _selectedCategoryId = categoryId;
+            });
+            _loadCatalog();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text(
+              label,
+              style: AppText.caption.copyWith(
+                fontSize: AppText.sizeBody,
+                color: selected ? AppColors.onRose : AppColors.ink2,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        showCheckmark: false,
       ),
     );
   }
@@ -480,7 +482,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 'HANDMADE',
                 style: AppText.caption.copyWith(
                   color: AppColors.roseDeep,
-                  fontSize: 10,
+                  fontSize: AppText.sizeCaption,
                   letterSpacing: 2,
                   fontWeight: FontWeight.w700,
                 ),
