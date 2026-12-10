@@ -22,7 +22,7 @@ class CurrentUser {
   factory CurrentUser.fromJson(Map<String, dynamic> j) => CurrentUser(
         id: j['id'] as int,
         name: j['name'] as String,
-        email: j['email'] as String,
+        email: (j['email'] ?? '') as String,
         role: j['role'] as String,
         phone: j['phone'] as String?,
       );
