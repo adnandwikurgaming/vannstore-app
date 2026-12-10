@@ -4,27 +4,38 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_colors.dart';
+
 /// Background "blob" dari Figma (frame "Frame 1", 414 × 256): tiga kelompok
 /// lingkaran yang di-blur (ungu kanan, pink kiri atas, peach kiri bawah)
-/// ditambah butiran noise halus.
+/// ditambah noise.
 ///
-/// Dipakai di hero Welcome, hero Masuk, dan banner Beranda.
-/// [quarterTurns] memutar komposisi, misalnya 1 untuk hero Welcome yang
-/// di Figma diputar 90°.
+/// Penempatan:
+/// - [figmaFrame] + [designSize]: posisi frame blob relatif terhadap kartu
+///   persis seperti di Figma. Contoh banner Beranda: kartu 342 × 168,
+///   frame di (-36, -44, 414, 256). Ikut melar kalau kartunya lebih lebar
+///   atau lebih sempit dari desain.
+/// - tanpa [figmaFrame]: blob di-skala menutupi kartu ("cover"),
+///   [quarterTurns] untuk memutarnya (hero Welcome diputar 90°).
 class BlobBackground extends StatelessWidget {
   const BlobBackground({
     super.key,
     this.child,
     this.quarterTurns = 0,
     this.borderRadius = BorderRadius.zero,
-  });
+    this.figmaFrame,
+    this.designSize,
+  }) : assert(figmaFrame == null || designSize != null);
 
   final Widget? child;
   final int quarterTurns;
   final BorderRadius borderRadius;
+  final Rect? figmaFrame;
+  final Size? designSize;
 
   @override
   Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     return ClipRRect(
       borderRadius: borderRadius,
       child: Stack(
@@ -33,7 +44,12 @@ class BlobBackground extends StatelessWidget {
           Positioned.fill(
             child: RepaintBoundary(
               child: CustomPaint(
-                painter: _BlobPainter(quarterTurns: quarterTurns),
+                painter: _BlobPainter(
+                  quarterTurns: quarterTurns,
+                  figmaFrame: figmaFrame,
+                  designSize: designSize,
+                  devicePixelRatio: dpr,
+                ),
               ),
             ),
           ),
@@ -53,9 +69,17 @@ class _Blob {
 }
 
 class _BlobPainter extends CustomPainter {
-  _BlobPainter({required this.quarterTurns});
+  _BlobPainter({
+    required this.quarterTurns,
+    required this.figmaFrame,
+    required this.designSize,
+    required this.devicePixelRatio,
+  });
 
   final int quarterTurns;
+  final Rect? figmaFrame;
+  final Size? designSize;
+  final double devicePixelRatio;
 
   static const _designW = 414.0;
   static const _designH = 256.0;
@@ -81,29 +105,29 @@ class _BlobPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rotated = quarterTurns.isOdd;
-    final w = rotated ? size.height : size.width;
-    final h = rotated ? size.width : size.height;
+    // Di Figma blob tidak punya warna dasar; di bawahnya warna halaman.
+    canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.bg);
 
     canvas.save();
-    // Putar di tengah area, lalu skala "cover" seperti gambar.
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.rotate(quarterTurns * math.pi / 2);
-    final scale = math.max(w / _designW, h / _designH);
-    canvas.scale(scale);
-    canvas.translate(-_designW / 2, -_designH / 2);
-
-    // Dasar terang supaya sudut yang tidak tertutup blob tidak transparan.
-    canvas.drawRect(
-      const Rect.fromLTWH(-_designW, -_designH, _designW * 3, _designH * 3),
-      Paint()..color = const Color(0xFFFBEFF0),
-    );
+    final frame = figmaFrame;
+    if (frame != null) {
+      final sx = size.width / designSize!.width;
+      final sy = size.height / designSize!.height;
+      canvas.translate(frame.left * sx, frame.top * sy);
+      canvas.scale(frame.width / _designW * sx, frame.height / _designH * sy);
+    } else {
+      final rotated = quarterTurns.isOdd;
+      final w = rotated ? size.height : size.width;
+      final h = rotated ? size.width : size.height;
+      canvas.translate(size.width / 2, size.height / 2);
+      canvas.rotate(quarterTurns * math.pi / 2);
+      final scale = math.max(w / _designW, h / _designH);
+      canvas.scale(scale);
+      canvas.translate(-_designW / 2, -_designH / 2);
+    }
 
     for (final b in _blobs) {
-      canvas.saveLayer(
-        null,
-        Paint()..color = Color.fromRGBO(0, 0, 0, b.opacity),
-      );
+      canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, b.opacity));
       for (final (r, color) in b.rings) {
         canvas.drawCircle(
           Offset(b.cx, b.cy),
@@ -120,25 +144,35 @@ class _BlobPainter extends CustomPainter {
     _paintNoise(canvas, size);
   }
 
-  /// Butiran halus seperti efek noise Figma. Seed tetap supaya polanya
-  /// tidak berubah tiap kali digambar ulang.
+  /// Efek noise Figma: hitam 25% di sekitar separuh piksel, satu titik per
+  /// piksel layar. Seed tetap supaya polanya tidak berubah tiap digambar.
   void _paintNoise(Canvas canvas, Size size) {
+    final px = 1 / devicePixelRatio;
+    final cols = (size.width * devicePixelRatio).ceil();
+    final rows = (size.height * devicePixelRatio).ceil();
     final rnd = math.Random(5157);
-    final count = (size.width * size.height * 0.35).round();
-    final points = Float32List(count * 2);
-    for (var i = 0; i < count; i++) {
-      points[i * 2] = rnd.nextDouble() * size.width;
-      points[i * 2 + 1] = rnd.nextDouble() * size.height;
+    final buf = <double>[];
+    for (var y = 0; y < rows; y++) {
+      for (var x = 0; x < cols; x++) {
+        if (rnd.nextDouble() < 0.51) {
+          buf
+            ..add((x + 0.5) * px)
+            ..add((y + 0.5) * px);
+        }
+      }
     }
     canvas.drawRawPoints(
       ui.PointMode.points,
-      points,
+      Float32List.fromList(buf),
       Paint()
-        ..color = const Color(0x1F000000)
-        ..strokeWidth = 1,
+        ..color = const Color(0x40000000)
+        ..strokeWidth = px,
     );
   }
 
   @override
-  bool shouldRepaint(_BlobPainter old) => old.quarterTurns != quarterTurns;
+  bool shouldRepaint(_BlobPainter old) =>
+      old.quarterTurns != quarterTurns ||
+      old.figmaFrame != figmaFrame ||
+      old.devicePixelRatio != devicePixelRatio;
 }
