@@ -16,7 +16,7 @@ Pembagian tugas & kontrak API: [`docs/PEMBAGIAN_TUGAS_FRONTEND.md` di repo backe
    flutter pub get
    flutter run -d chrome
    ```
-   Alamat API otomatis: `http://localhost:8000/api/v1` di Chrome, `http://10.0.2.2:8000/api/v1` di emulator Android.
+   Alamat API default: backend di VPS `http://43.173.48.210/api/v1`, jadi tidak perlu menjalankan backend sendiri. Untuk backend lokal tambahkan `--dart-define=API_BASE_URL=http://localhost:8000/api/v1` (Chrome) atau `http://10.0.2.2:8000/api/v1` (emulator Android).
    Port lain: tambahkan `--dart-define=API_BASE_URL=http://localhost:8001/api/v1`.
 3. Di menu dev, tekan **Pembeli (Andi)** / **Admin** / **Penjual (Rina)** untuk masuk (password seeder: `password`).
 
