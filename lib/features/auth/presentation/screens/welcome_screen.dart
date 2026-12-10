@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
+import '../../../../shared/widgets/blob_background.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -13,30 +14,62 @@ class WelcomeScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Bagian Gambar Lengkung Atas
-            Container(
-              height: MediaQuery.of(context).size.height * 0.55,
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFFD9C8B8), // Coklat muda
-                    Color(0xFFE6B4C8), // Pink pastel
-                    Color(0xFFB38CD9), // Ungu pastel
-                  ],
-                ),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(40),
-                  bottomRight: Radius.circular(40),
-                ),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.image_outlined,
-                  color: Colors.white,
-                  size: 60,
+            // Hero (Figma 01 · Welcome): kartu 342 × 488 dengan background
+            // blob yang diputar 90°, chip di kiri bawah.
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                child: SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.52,
+                  width: double.infinity,
+                  child: BlobBackground(
+                    quarterTurns: 1,
+                    borderRadius: BorderRadius.circular(28),
+                    child: Stack(
+                      children: [
+                        const Center(
+                          child: Icon(
+                            Icons.image_outlined,
+                            color: Colors.white,
+                            size: 36,
+                          ),
+                        ),
+                        Positioned(
+                          left: 20,
+                          bottom: 18,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.auto_awesome,
+                                  size: 14,
+                                  color: AppColors.rose,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  '100% buatan tangan perajin lokal',
+                                  style: AppText.caption.copyWith(
+                                    color: AppColors.ink,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

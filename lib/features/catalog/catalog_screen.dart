@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
 import '../../models/category.dart';
+import '../../shared/widgets/blob_background.dart';
+import '../auth/data/auth_repository.dart';
 import '../../models/product.dart';
 import 'catalog_repository.dart';
 
@@ -25,11 +27,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   int? _selectedCategoryId;
   bool _isLoading = true;
+  String _userName = '';
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
+    _loadUserName();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadCatalog();
@@ -139,44 +143,49 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           delegate: SliverChildListDelegate([
                             const SizedBox(height: 12),
 
+                            // Sapaan (Figma 05 · Beranda)
                             Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
                               children: [
-                                const SizedBox(width: 48),
-                                Text(
-                                  'Vann Store',
-                                  style: AppText.title.copyWith(
-                                    color: AppColors.roseDeep,
-                                    height: 1,
+                                CircleAvatar(
+                                  radius: 22,
+                                  backgroundColor: AppColors.roseSoft,
+                                  child: Text(
+                                    _userName.isEmpty
+                                        ? 'V'
+                                        : _userName[0].toUpperCase(),
+                                    style: AppText.heading.copyWith(
+                                      color: AppColors.rose,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Selamat datang ✦',
+                                        style: AppText.caption,
+                                      ),
+                                      Text(
+                                        _userName.isEmpty
+                                            ? 'Vann Store'
+                                            : _userName,
+                                        style: AppText.title,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 IconButton(
-                                  onPressed: () =>
-                                      context.go('/cart'),
+                                  onPressed: () => context.go('/cart'),
                                   icon: const Icon(
-                                    Icons.shopping_cart_outlined,
-                                    size: 21,
+                                    Icons.shopping_bag_outlined,
+                                    size: 22,
                                   ),
                                 ),
                               ],
-                            ),
-
-                            const SizedBox(height: 28),
-
-                            Text(
-                              'DUKUNG PENGRAJIN LOKAL',
-                              style: AppText.label.copyWith(
-                                color: AppColors.rose,
-                                letterSpacing: 1.5,
-                              ),
-                            ),
-
-                            const SizedBox(height: 10),
-
-                            Text(
-                              'Jelajahi Produk',
-                              style: AppText.display,
                             ),
 
                             const SizedBox(height: 20),
@@ -217,6 +226,80 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                       BorderRadius.circular(14),
                                   borderSide: const BorderSide(
                                     color: AppColors.line,
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            const SizedBox(height: 20),
+
+                            // Banner (Figma 05 · Beranda): 342 × 168
+                            SizedBox(
+                              height: 168,
+                              child: BlobBackground(
+                                borderRadius: BorderRadius.circular(24),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(20),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              'DUKUNG PENGRAJIN LOKAL',
+                                              style: AppText.label.copyWith(
+                                                color: AppColors.roseDeep,
+                                                letterSpacing: 1.2,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Text(
+                                              'Buatan tangan, penuh cerita',
+                                              style: AppText.title,
+                                            ),
+                                            const SizedBox(height: 12),
+                                            FilledButton(
+                                              // Tampilkan semua produk.
+                                              onPressed: () {
+                                                _searchController.clear();
+                                                setState(() =>
+                                                    _selectedCategoryId = null);
+                                                _loadCatalog();
+                                              },
+                                              style: FilledButton.styleFrom(
+                                                backgroundColor: AppColors.ink,
+                                                foregroundColor:
+                                                    AppColors.onRose,
+                                                visualDensity:
+                                                    VisualDensity.compact,
+                                                textStyle: AppText.button,
+                                              ),
+                                              child: const Text('Jelajahi'),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Container(
+                                        width: 96,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.surface
+                                              .withValues(alpha: 0.55),
+                                          borderRadius:
+                                              BorderRadius.circular(16),
+                                        ),
+                                        child: const Center(
+                                          child: Icon(
+                                            Icons.image_outlined,
+                                            color: AppColors.rose,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -325,6 +408,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _loadUserName() async {
+    try {
+      final user = await context.read<AuthRepository>().me();
+      if (mounted) setState(() => _userName = user.name);
+    } catch (_) {
+      // sapaan tetap tampil tanpa nama
+    }
   }
 
   Widget _categoryChip(String label, int? categoryId) {
