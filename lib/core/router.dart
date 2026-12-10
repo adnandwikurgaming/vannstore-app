@@ -12,31 +12,41 @@ import '../features/catalog/product_detail_screen.dart';
 import '../features/checkout/checkout_screen.dart';
 import '../features/orders/my_orders_screen.dart';
 import '../features/orders/order_detail_screen.dart';
+import '../features/profile/profile_screen.dart';
 import '../features/seller/presentation/seller_shell.dart';
+import '../shared/shells/buyer_shell.dart';
 
-final appRouter = GoRouter(
-  initialLocation: '/welcome',
+/// [initialLocation] ditentukan di `main.dart`: `/welcome` kalau belum login,
+/// atau halaman awal sesuai role kalau token masih berlaku (auto-login).
+GoRouter buildRouter({String initialLocation = '/welcome'}) => GoRouter(
+  initialLocation: initialLocation,
   routes: [
     // --- Auth (Vania) ---
     GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
     GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
     GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
 
-    // --- Pembeli: katalog (Febriani) ---
-    // `/` = beranda pembeli, tujuan setelah login sebagai pembeli.
-    GoRoute(path: '/', builder: (_, _) => const CatalogScreen()),
-    GoRoute(path: '/catalog', builder: (_, _) => const CatalogScreen()),
+    // --- Pembeli: dibungkus BuyerShell supaya ada bottom nav ---
+    ShellRoute(
+      builder: (_, _, child) => BuyerShell(child: child),
+      routes: [
+        // Katalog (Febriani). `/` = beranda pembeli.
+        GoRoute(path: '/', builder: (_, _) => const CatalogScreen()),
+        // Keranjang & pesanan (Adnan)
+        GoRoute(path: '/cart', builder: (_, _) => const CartScreen()),
+        GoRoute(path: '/orders', builder: (_, _) => const MyOrdersScreen()),
+        // Profil (Vania). Untuk sementara penjual/admin juga membuka ini.
+        GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+      ],
+    ),
+    GoRoute(path: '/catalog', redirect: (_, _) => '/'),
     GoRoute(
       path: '/products/:id',
       builder: (_, state) => ProductDetailScreen(
         productId: int.parse(state.pathParameters['id']!),
       ),
     ),
-
-    // --- Pembeli: keranjang & pesanan (Adnan) ---
-    GoRoute(path: '/cart', builder: (_, _) => const CartScreen()),
     GoRoute(path: '/checkout', builder: (_, _) => const CheckoutScreen()),
-    GoRoute(path: '/orders', builder: (_, _) => const MyOrdersScreen()),
     GoRoute(
       path: '/orders/:id',
       builder: (_, state) => OrderDetailScreen(

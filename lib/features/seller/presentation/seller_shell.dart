@@ -15,6 +15,8 @@ class SellerShell extends StatelessWidget {
         backgroundColor: const Color(0xFFFAF6F3),
         title: const Text('Vann Store'),
         actions: [
+          // TODO(Vania): ganti dengan logout sungguhan, sama seperti di
+          // ProfileScreen: AuthRepository.logout(), lalu context.go('/welcome').
           IconButton(
             onPressed: () => context.go('/'),
             icon: const Icon(Icons.logout),
