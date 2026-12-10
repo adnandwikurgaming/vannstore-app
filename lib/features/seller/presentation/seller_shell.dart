@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../auth/data/auth_repository.dart';
+import '../../cart/cart_provider.dart';
 import 'seller_orders_screen.dart';
 import 'seller_products_screen.dart';
 import 'seller_summary_screen.dart';
@@ -9,9 +12,43 @@ import 'seller_summary_screen.dart';
 class SellerShell extends StatelessWidget {
   const SellerShell({super.key});
 
+  Future<void> _logout(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Konfirmasi'),
+        content: const Text('Yakin ingin keluar?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Keluar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+    if (!context.mounted) return;
+
+    final authRepo = context.read<AuthRepository>();
+    final cart = context.read<CartProvider>();
+
+    await authRepo.logout();
+    cart.clear();
+
+    if (context.mounted) {
+      context.go('/welcome');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final uri = GoRouterState.of(context).uri;
+
     final selectedIndex = uri.queryParameters['tab'] == 'orders'
         ? 2
         : uri.path == '/seller/products'
@@ -37,7 +74,7 @@ class SellerShell extends StatelessWidget {
         title: Text(title),
         actions: [
           IconButton(
-            onPressed: () => context.go('/'),
+            onPressed: () => _logout(context),
             icon: const Icon(Icons.logout),
             tooltip: 'Keluar',
           ),

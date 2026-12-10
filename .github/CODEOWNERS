@@ -1,0 +1,24 @@
+# Pemilik kode per bagian. GitHub otomatis meminta review ke pemilik
+# saat ada PR yang mengubah file di bawah ini.
+# Baris yang lebih bawah menang kalau ada path yang tumpang tindih.
+
+# Default + fondasi (core, models, widget bersama, dev menu)
+*                                   @adnandwikurgaming
+
+# Vania: autentikasi, profil, navigasi per role
+/lib/features/auth/                 @vaniamelia12
+/lib/features/profile/              @vaniamelia12
+/lib/shared/shells/                 @vaniamelia12
+
+# Febriani: katalog dan layar penjual
+/lib/features/catalog/              @febrianide
+/lib/features/seller/               @febrianide @meilyadennia
+
+# Meily: S1 Ringkasan Toko
+/lib/features/seller/presentation/seller_summary_screen.dart  @meilyadennia
+
+# Adnan: keranjang, checkout, pesanan, admin
+/lib/features/cart/                 @adnandwikurgaming
+/lib/features/checkout/             @adnandwikurgaming
+/lib/features/orders/               @adnandwikurgaming
+/lib/features/admin/                @adnandwikurgaming
