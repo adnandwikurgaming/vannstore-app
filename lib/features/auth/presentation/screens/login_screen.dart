@@ -6,7 +6,6 @@ import '../../../../core/api/api_client.dart';
 import '../../../../core/storage/token_storage.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text.dart';
-import '../../../../shared/widgets/blob_background.dart';
 import '../../data/auth_repository.dart'; // Tambahkan ini untuk CurrentUser
 
 class LoginScreen extends StatefulWidget {
@@ -100,42 +99,44 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Hero (Figma 04 · Masuk): kartu 342 × 302, background blob,
-              // judul di kiri atas, cincin emas terpotong di bawah.
-              SizedBox(
-                height: 260,
-                width: double.infinity,
-                child: BlobBackground(
-                  borderRadius: BorderRadius.circular(28),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: 25,
-                        top: 27,
-                        right: 100,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Login and Discover', style: AppText.title),
-                            const SizedBox(height: 6),
-                            Text(
-                              'make yourself sparkle just like the golden rings below.',
-                              style: AppText.bodyMuted.copyWith(
-                                color: AppColors.ink,
-                                height: 1.4,
-                              ),
+              // Hero (Figma 04 · Masuk): gambar cincin hasil ekspor Figma
+              // (342 × 302) dengan teks putih di kiri atas.
+              AspectRatio(
+                aspectRatio: 342 / 302,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/images/login_hero.webp',
+                      fit: BoxFit.cover,
+                    ),
+                    Positioned(
+                      left: 25,
+                      top: 27,
+                      right: 60,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Login and Discover',
+                            style: AppText.title.copyWith(
+                              color: Colors.white,
+                              fontStyle: FontStyle.italic,
+                              fontWeight: FontWeight.w700,
                             ),
-                          ],
-                        ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'make yourself sparkle just like the golden rings below.',
+                            style: AppText.body.copyWith(
+                              color: Colors.white,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
                       ),
-                      const Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: -70,
-                        child: Center(child: _GoldRings(size: 200)),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 24),
@@ -281,57 +282,4 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
-}
-
-/// Dua cincin emas yang saling mengait, pengganti sementara ilustrasi
-/// "cincenpeace" di Figma (vektornya belum diekspor).
-class _GoldRings extends StatelessWidget {
-  const _GoldRings({required this.size});
-
-  final double size;
-
-  @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size(size * 1.5, size), painter: _GoldRingsPainter());
-}
-
-class _GoldRingsPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = size.height * 0.42;
-    final stroke = r * 0.16;
-    final centers = [
-      Offset(size.width / 2 - r * 0.55, size.height / 2),
-      Offset(size.width / 2 + r * 0.55, size.height / 2),
-    ];
-    for (final c in centers) {
-      final rect = Rect.fromCircle(center: c, radius: r);
-      // bayangan lembut
-      canvas.drawCircle(
-        c.translate(0, stroke * 0.6),
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke
-          ..color = const Color(0x33000000)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
-      );
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke
-          ..shader = const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFFFFF1C9), Color(0xFFD9A441), Color(0xFF9C6B1E), Color(0xFFF2D27A)],
-            stops: [0, 0.4, 0.7, 1],
-          ).createShader(rect),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_GoldRingsPainter old) => false;
 }

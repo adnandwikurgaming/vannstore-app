@@ -233,69 +233,114 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
                             const SizedBox(height: 20),
 
-                            // Banner (Figma 05 · Beranda): 342 × 168
-                            SizedBox(
-                              height: 168,
+                            // Banner (Figma 05 · Beranda): 342 × 168, radius 24.
+                            // Blob dari frame (-36, -44, 414, 256), teks putih,
+                            // tombol pil putih, gambar berbentuk lengkung 112 × 140.
+                            AspectRatio(
+                              aspectRatio: 342 / 168,
                               child: BlobBackground(
                                 borderRadius: BorderRadius.circular(24),
+                                figmaFrame:
+                                    const Rect.fromLTWH(-36, -44, 414, 256),
+                                designSize: const Size(342, 168),
                                 child: Padding(
-                                  padding: const EdgeInsets.all(20),
+                                  padding: const EdgeInsets.fromLTRB(
+                                      20, 18, 14, 14),
                                   child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
                                     children: [
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
                                           children: [
                                             Text(
-                                              'DUKUNG PENGRAJIN LOKAL',
-                                              style: AppText.label.copyWith(
-                                                color: AppColors.roseDeep,
-                                                letterSpacing: 1.2,
+                                              'Dukung pengrajin lokal',
+                                              style: AppText.caption.copyWith(
+                                                color: Colors.white,
+                                                fontSize: 12,
                                               ),
                                             ),
-                                            const SizedBox(height: 6),
+                                            const Spacer(),
                                             Text(
-                                              'Buatan tangan, penuh cerita',
-                                              style: AppText.title,
-                                            ),
-                                            const SizedBox(height: 12),
-                                            FilledButton(
-                                              // Tampilkan semua produk.
-                                              onPressed: () {
-                                                _searchController.clear();
-                                                setState(() =>
-                                                    _selectedCategoryId = null);
-                                                _loadCatalog();
-                                              },
-                                              style: FilledButton.styleFrom(
-                                                backgroundColor: AppColors.ink,
-                                                foregroundColor:
-                                                    AppColors.onRose,
-                                                visualDensity:
-                                                    VisualDensity.compact,
-                                                textStyle: AppText.button,
+                                              'Buatan tangan,\npenuh cerita',
+                                              style: AppText.title.copyWith(
+                                                color: Colors.white,
+                                                fontStyle: FontStyle.italic,
+                                                fontWeight: FontWeight.w700,
+                                                height: 1.0,
                                               ),
-                                              child: const Text('Jelajahi'),
+                                            ),
+                                            const Spacer(),
+                                            Material(
+                                              color: Colors.white,
+                                              shape: const StadiumBorder(),
+                                              child: InkWell(
+                                                customBorder:
+                                                    const StadiumBorder(),
+                                                // Tampilkan semua produk.
+                                                onTap: () {
+                                                  _searchController.clear();
+                                                  setState(() =>
+                                                      _selectedCategoryId =
+                                                          null);
+                                                  _loadCatalog();
+                                                },
+                                                child: Padding(
+                                                  padding: const EdgeInsets
+                                                      .fromLTRB(16, 7, 10, 7),
+                                                  child: Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Text(
+                                                        'Jelajahi',
+                                                        style: AppText.body
+                                                            .copyWith(
+                                                          height: 1.2,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 4),
+                                                      const Icon(
+                                                        Icons.chevron_right,
+                                                        size: 18,
+                                                        color: AppColors.ink,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                      const SizedBox(width: 12),
-                                      Container(
-                                        width: 96,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.surface
-                                              .withValues(alpha: 0.55),
-                                          borderRadius:
-                                              BorderRadius.circular(16),
-                                        ),
-                                        child: const Center(
-                                          child: Icon(
-                                            Icons.image_outlined,
-                                            color: AppColors.rose,
+                                      // Bentuk lengkung: atas setengah
+                                      // lingkaran, bawah sudut 12.
+                                      FractionallySizedBox(
+                                        heightFactor: 1,
+                                        child: AspectRatio(
+                                          aspectRatio: 112 / 140,
+                                          child: LayoutBuilder(
+                                            builder: (context, c) => Container(
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFF5E7E8),
+                                                // Radius 999 akan diperkecil
+                                                // Flutter, jadi pakai lebar/2.
+                                                borderRadius:
+                                                    BorderRadius.vertical(
+                                                  top: Radius.circular(
+                                                      c.maxWidth / 2),
+                                                  bottom:
+                                                      const Radius.circular(12),
+                                                ),
+                                              ),
+                                              child: const Icon(
+                                                Icons.image_outlined,
+                                                color: Color(0xFFC4B9BB),
+                                                size: 22,
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
