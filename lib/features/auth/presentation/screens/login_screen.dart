@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../core/api/api_client.dart';
 import '../../../../core/storage/token_storage.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../data/auth_repository.dart'; // Tambahkan ini untuk CurrentUser
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -35,7 +37,6 @@ class _LoginScreenState extends State<LoginScreen> {
       final api = context.read<ApiClient>();
       final tokenStorage = context.read<TokenStorage>();
 
-      // Tembak endpoint login ke backend
       final response = await api.post(
         '/login',
         data: {
@@ -44,33 +45,26 @@ class _LoginScreenState extends State<LoginScreen> {
         },
       );
 
-      // Cek apakah response memiliki token (sesuai format backend)
       if (response != null &&
           response['data'] != null &&
           response['data']['token'] != null) {
         final token = response['data']['token'];
-        final role = response['data']['user']['role']; // Ambil role user
 
-        // Simpan token ke storage
         await tokenStorage.write(token);
 
         if (!mounted) return;
 
-        // Navigasi sesuai role
-        if (role == 'penjual') {
-          context.go(
-            '/seller/products',
-          ); // Sesuaikan dengan route penjual temanmu
-        } else if (role == 'admin') {
-          context.go('/admin/products'); // Sesuaikan route admin
-        } else {
-          context.go('/'); // Pembeli masuk ke Home/Katalog
-        }
+        // --- PERUBAHAN DI SINI ---
+        // Gunakan CurrentUser untuk menentukan rute
+        final currentUser = CurrentUser.fromJson(
+          Map<String, dynamic>.from(response['data']['user'] as Map),
+        );
+        context.go(currentUser.homeRoute);
+        // -------------------------
       } else {
         setState(() => _errorMessage = 'Respons tidak valid dari server');
       }
     } catch (e) {
-      // Tangkap error dari ApiException temanmu
       setState(
         () => _errorMessage = e.toString().replaceAll('ApiException: ', ''),
       );
@@ -104,7 +98,6 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Gambar Header (Menggunakan Gradient sebagai Placeholder)
               Container(
                 height: 200,
                 width: double.infinity,
@@ -125,8 +118,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-
-              // Teks Judul
               const Text(
                 'Selamat datang',
                 style: TextStyle(
@@ -142,8 +133,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 style: TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 32),
-
-              // Form Email
               const Text(
                 'Email',
                 style: TextStyle(
@@ -164,8 +153,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // Form Password
               const Text(
                 'Password',
                 style: TextStyle(
@@ -196,8 +183,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
               ),
-
-              // Error Message (Jika Login Gagal)
               if (_errorMessage != null) ...[
                 const SizedBox(height: 16),
                 Container(
@@ -225,8 +210,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ],
               const SizedBox(height: 24),
-
-              // Tombol Masuk
               ElevatedButton(
                 onPressed: _isLoading ? null : _handleLogin,
                 style: ElevatedButton.styleFrom(
@@ -255,8 +238,6 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
               ),
               const SizedBox(height: 16),
-
-              // Tautan ke Daftar
               Center(
                 child: TextButton(
                   onPressed: () => context.push('/register'),
