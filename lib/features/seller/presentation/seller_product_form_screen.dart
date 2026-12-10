@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/api/api_exception.dart';
@@ -312,10 +312,7 @@ class _SellerProductFormScreenState
                       const SizedBox(height: 16),
 
                       DropdownButtonFormField<int>(
-                        // `value` supaya jalan di Flutter 3.32; ganti ke `initialValue`
-                        // setelah semua anggota memakai Flutter yang sama (>= 3.35).
-                        // ignore: deprecated_member_use
-                        value: _selectedCategoryId,
+                        initialValue: _selectedCategoryId,
                         decoration: const InputDecoration(
                           labelText: 'Kategori Produk',
                           border: OutlineInputBorder(),
