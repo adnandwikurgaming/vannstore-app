@@ -3,14 +3,19 @@ import 'package:provider/provider.dart';
 
 import '../../../core/format.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../models/order.dart';
+import '../../../shared/widgets/state_views.dart';
+import '../../../shared/widgets/status_pill.dart';
+import '../../../shared/widgets/vs_button.dart';
 import '../data/seller_repository.dart';
 
 class SellerOrdersScreen extends StatefulWidget {
-  const SellerOrdersScreen({super.key});
+  const SellerOrdersScreen({super.key, this.showAppBar = true});
+
+  final bool showAppBar;
 
   @override
-  State<SellerOrdersScreen> createState() =>
-      _SellerOrdersScreenState();
+  State<SellerOrdersScreen> createState() => _SellerOrdersScreenState();
 }
 
 class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
@@ -31,8 +36,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
     });
 
     try {
-      final result =
-          await context.read<SellerRepository>().getOrders();
+      final result = await context.read<SellerRepository>().getOrders();
 
       if (!mounted) return;
 
@@ -62,38 +66,16 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
 
       if (!mounted) return;
 
-      Navigator.pop(context);
-
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Status pesanan berhasil diperbarui.'),
-        ),
+        const SnackBar(content: Text('Status pesanan berhasil diperbarui.')),
       );
 
       await _loadOrders();
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal mengubah status: $e')),
-      );
-    }
-  }
-
-  Color _statusColor(String status) {
-    switch (status) {
-      case 'menunggu_konfirmasi':
-        return Colors.orange;
-      case 'diproses':
-        return Colors.blue;
-      case 'dikirim':
-        return Colors.purple;
-      case 'selesai':
-        return Colors.green;
-      case 'dibatalkan':
-        return Colors.red;
-      default:
-        return Colors.grey;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal mengubah status: $e')));
     }
   }
 
@@ -122,7 +104,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFFFAF6F3),
+      backgroundColor: AppColors.bg,
       builder: (sheetContext) {
         return SafeArea(
           child: SizedBox(
@@ -134,10 +116,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                 children: [
                   const Text(
                     'Detail Pesanan',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 16),
 
@@ -160,11 +139,9 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                   Expanded(
                     child: ListView(
                       children: items.map<Widget>((item) {
-                        final product =
-                            Map<String, dynamic>.from(item as Map);
+                        final product = Map<String, dynamic>.from(item as Map);
 
-                        final price =
-                            (product['price'] as num?)?.toInt() ?? 0;
+                        final price = (product['price'] as num?)?.toInt() ?? 0;
                         final subtotal =
                             (product['subtotal'] as num?)?.toInt() ?? 0;
 
@@ -206,16 +183,14 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
                       children: allowed.map<Widget>((value) {
                         final status = value.toString();
 
-                        return ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _statusColor(status),
-                            foregroundColor: Colors.white,
-                          ),
+                        return VsButton(
+                          label: _statusLabel(status),
+                          variant: VsButtonVariant.secondary,
+                          expand: false,
                           onPressed: () {
                             Navigator.pop(sheetContext);
                             _updateStatus(orderId, status);
                           },
-                          child: Text(_statusLabel(status)),
                         );
                       }).toList(),
                     ),
@@ -239,7 +214,7 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
     final total = (order['total'] as num?)?.toInt() ?? 0;
 
     return Card(
-      color: Colors.white,
+      color: AppColors.surface,
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
@@ -257,18 +232,12 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
               Text(
                 rupiah(total),
                 style: const TextStyle(
-                  color: Color(0xFF91485B),
+                  color: AppColors.rose,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                _statusLabel(status),
-                style: TextStyle(
-                  color: _statusColor(status),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              StatusPill(status: OrderStatus.parse(status)),
             ],
           ),
         ),
@@ -281,54 +250,42 @@ class _SellerOrdersScreenState extends State<SellerOrdersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF6F3),
-      appBar: AppBar(
-        title: const Text('Kelola Pesanan'),
-      ),
+      backgroundColor: AppColors.bg,
+      appBar: widget.showAppBar
+          ? AppBar(title: const Text('Kelola Pesanan'))
+          : null,
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const LoadingView()
           : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!),
-                      const SizedBox(height: 12),
-                      ElevatedButton(
-                        onPressed: _loadOrders,
-                        child: const Text('Coba Lagi'),
-                      ),
-                    ],
-                  ),
-                )
-              : _orders.isEmpty
-                  ? RefreshIndicator(
-                      onRefresh: _loadOrders,
-                      child: ListView(
-                        children: const [
-                          SizedBox(height: 150),
-                          Icon(
-                            Icons.receipt_long_outlined,
-                            size: 60,
-                            color: Colors.grey,
-                          ),
-                          SizedBox(height: 16),
-                          Center(
-                            child: Text('Belum ada pesanan masuk.'),
-                          ),
-                        ],
-                      ),
-                    )
-                  : RefreshIndicator(
-                      onRefresh: _loadOrders,
-                      color: AppColors.rose,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: _orders.length,
-                        itemBuilder: (context, index) =>
-                            _buildOrderCard(_orders[index]),
-                      ),
+          ? ErrorView(message: _error!, onRetry: _loadOrders)
+          : _orders.isEmpty
+          ? RefreshIndicator(
+              onRefresh: _loadOrders,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: const [
+                  SizedBox(height: 32),
+                  SizedBox(
+                    height: 240,
+                    child: EmptyView(
+                      icon: Icons.receipt_long_outlined,
+                      title: 'Belum ada pesanan masuk',
+                      message: 'Pesanan baru akan muncul di sini.',
                     ),
+                  ),
+                ],
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: _loadOrders,
+              color: AppColors.rose,
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16),
+                itemCount: _orders.length,
+                itemBuilder: (context, index) =>
+                    _buildOrderCard(_orders[index]),
+              ),
+            ),
     );
   }
 }
